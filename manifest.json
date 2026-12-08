@@ -1,0 +1,24 @@
+{
+  "name": "Kandidato.ai — Copiloto de Emprego e Carreira",
+  "short_name": "Kandidato.ai",
+  "description": "O copiloto de emprego e carreira para jovens.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0F766E",
+  "icons": [
+    {
+      "src": "./public/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./public/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
