@@ -1,11 +1,25 @@
 {
-  "name": "Kandidato.ai — Copiloto de Emprego e Carreira",
+  "name": "Kandidato.ai — Gerador Inteligente de Currículos",
   "short_name": "Kandidato.ai",
-  "description": "O copiloto de emprego e carreira para jovens.",
+  "description": "Cria currículos profissionais e cartas de apresentação com apoio inteligente.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#F8FAFC",
   "theme_color": "#0F766E",
-  "icons": []
+  "icons": [
+    {
+      "src": "./icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }
