@@ -121,10 +121,30 @@ function step(d){if(stepNo===4&&d>0){go("previewPage");return}stepNo=Math.max(0,
 function progress(){let keys=["name","role","phone","email","city","summary"],filled=keys.filter(k=>(cv[k]||"").trim()).length+(cv.experiences.length?1:0)+(cv.educations.length?1:0)+(cv.skills.length||cv.otherSkills?1:0)+(cv.languages?1:0),p=Math.round(filled/10*100);document.getElementById("pct").textContent=p+"%";document.getElementById("bar").style.width=p+"%"}
 function renderCV(){let contact=[cv.phone,cv.email,cv.city].filter(Boolean).map(esc).join(" · "),photo=cv.photo?'<img class="cvphoto" src="'+cv.photo+'">':"",ex=cv.experiences.map(e=>'<div class="cvitem"><strong>'+esc(e.title)+'</strong><small>'+esc([e.org,e.period].filter(Boolean).join(" · "))+'</small><p>'+esc(e.desc)+'</p></div>').join(""),ed=cv.educations.map(e=>'<div class="cvitem"><strong>'+esc(e.course)+'</strong><small>'+esc([e.school,e.years].filter(Boolean).join(" · "))+'</small></div>').join(""),skills=[...(cv.skills||[]),...(cv.otherSkills||"").split(",").map(s=>s.trim()).filter(Boolean)].join(" · ");let html=photo+'<h1>'+esc(cv.name||T("name"))+'</h1><div class="cvrole">'+esc(cv.role||T("role"))+'</div><p class="cvcontact">'+(contact||T("empty"))+'</p><h2>'+T("summaryTitle")+'</h2><p>'+(esc(cv.summary)||T("empty"))+'</p><h2>'+T("experienceTitle")+'</h2>'+(ex||'<p>'+T("empty")+'</p>')+'<h2>'+T("educationTitle")+'</h2>'+(ed||'<p>'+T("empty")+'</p>')+'<h2>'+T("skillsTitle")+'</h2><p>'+(esc(skills)||T("empty"))+'</p><h2>'+T("languagesTitle")+'</h2><p>'+(esc(cv.languages)||T("empty"))+'</p>';let el=document.getElementById("cvpaper");if(el){el.className="cvpaper "+model;el.innerHTML=html}}
 function setModel(m){model=m;document.querySelectorAll("[data-model]").forEach(b=>b.classList.toggle("active",b.dataset.model===m));renderCV()}
-async function ai(prompt){return await callKA("ai",{prompt})}function aiFailure(e){if(e.message==="NO_AUTH")return "Entra na tua conta para utilizar a IA.";return e.message||T("aiError")}
+async function ai(prompt){
+ const response=await callKA("ai",{prompt});
+ let output=response;
+ if(response&&typeof response==="object"){
+  output=typeof response.output==="string"?response.output:
+   typeof response.text==="string"?response.text:
+   Array.isArray(response.content)?response.content.map(p=>typeof p==="string"?p:(p&&typeof p.text==="string"?p.text:"")).join("\n"):"";
+ }
+ if(typeof output!=="string"||!output.trim())throw new Error("A IA não devolveu texto. Tenta novamente dentro de alguns instantes.");
+ const text=output.trim();
+ if(text==="[object Object]")throw new Error("A resposta da IA veio num formato inválido. Tenta novamente.");
+ return text;
+}
+function aiFailure(e){
+ if(e&&e.message==="NO_AUTH")return "Entra na tua conta para utilizar a IA.";
+ const message=e&&typeof e.message==="string"?e.message:"";
+ return message||T("aiError");
+}
 function cleanAIText(value,kind){
-let s=String(value||"").replace(/\r/g,"").trim();
-s=s.replace(/^\s*(?:Aqui está|Aqui vai|Segue|Versão melhorada|Texto melhorado|Here is|Improved version|Professional summary)\s*[^\n]*\n+/i,"");
+ if(value&&typeof value==="object")value=typeof value.output==="string"?value.output:typeof value.text==="string"?value.text:"";
+ if(typeof value!=="string")throw new Error("A IA devolveu uma resposta num formato inválido. O teu texto original foi preservado.");
+ let s=value.replace(/\r/g,"").trim();
+ if(!s||s==="[object Object]")throw new Error("A IA não devolveu um texto utilizável. O teu texto original foi preservado.");
+ s=s.replace(/^\s*(?:Aqui está|Aqui vai|Segue|Versão melhorada|Texto melhorado|Here is|Improved version|Professional summary)\s*[^\n]*\n+/i,"");
 s=s.replace(/^\s{0,3}#{1,6}\s*/gm,"").replace(/\*\*(.*?)\*\*/g,"$1").replace(/__(.*?)__/g,"$1").replace(/\*([^*\n]+)\*/g,"$1").trim();
 if(kind==="summary"){s=s.split("\n").map(x=>x.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,"").trim()).filter(Boolean).join(" ");s=s.replace(/^(?:Resumo profissional|Professional summary|Summary)\s*:\s*/i,"");return s.replace(/\s+/g," ").trim()}
 if(kind==="experience"){s=s.replace(/^(?:Descrição da experiência|Experiência profissional|Professional experience|Experience|Project description)\s*:?\s*$/gim,"");return s.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>x.replace(/^[-*•]\s*/,"").replace(/^\d+[.)]\s*/,"").trim()).filter(Boolean).map(x=>"• "+x).join("\n")}
